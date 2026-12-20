@@ -5,12 +5,12 @@ namespace BranVladutLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     protected override async void OnAppearing()
@@ -24,13 +24,35 @@ public partial class ListEntryPage : ContentPage
         await LoadListsAsync();
     }
 
+    // Sarcina 3: tragere in jos pentru reimprospatare
+    async void OnRefreshing(object? sender, EventArgs e)
+    {
+        await LoadListsAsync();
+        refreshView.IsRefreshing = false;
+    }
+
     async Task LoadListsAsync()
     {
-        var text = searchBar.Text;
+        if (Connectivity.Current.NetworkAccess != NetworkAccess.Internet)
+        {
+            await DisplayAlertAsync("Fără conexiune",
+                "Verificați conexiunea la internet.", "OK");
+            return;
+        }
 
-        collectionView.ItemsSource = string.IsNullOrWhiteSpace(text)
-            ? await database.GetShopListsAsync()
-            : await database.SearchShopListsAsync(text);
+        try
+        {
+            var text = searchBar.Text;
+
+            collectionView.ItemsSource = string.IsNullOrWhiteSpace(text)
+                ? await service.GetShopListsAsync()
+                : await service.SearchShopListsAsync(text);
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
+        }
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)

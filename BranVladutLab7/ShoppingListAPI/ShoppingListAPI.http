@@ -1,0 +1,47 @@
+@ShoppingListAPI_HostAddress = http://localhost:5123
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists
+Accept: application/json
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "Cumpărături weekend",
+  "date": "2026-12-19T10:00:00",
+  "budget": 100
+}
+
+###
+
+PUT {{ShoppingListAPI_HostAddress}}/api/shoplists/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "description": "Cumpărături weekend (modificat)",
+  "date": "2026-12-19T10:00:00",
+  "budget": 120
+}
+
+###
+
+DELETE {{ShoppingListAPI_HostAddress}}/api/shoplists/1
+
+###
+
+POST {{ShoppingListAPI_HostAddress}}/api/shoplists
+Content-Type: application/json
+
+{
+  "description": "",
+  "date": "2026-12-19T10:00:00",
+  "budget": 10
+}
+
+###
+
+GET {{ShoppingListAPI_HostAddress}}/api/shoplists/search?text=lapte
+Accept: application/json
